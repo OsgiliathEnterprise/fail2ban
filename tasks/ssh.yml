@@ -6,12 +6,11 @@
     state: present
   become: true
 
-- name: Ssh | disable challenge response
+- name: Ssh | disable keyboard-interactive authentication
   ansible.builtin.lineinfile:
     path: /etc/ssh/sshd_config
-    regexp: '^ChallengeResponseAuthentication yes'
-    insertafter: '^#ChallengeResponseAuthentication '
-    line: ChallengeResponseAuthentication no
+    regexp: '^#?KbdInteractiveAuthentication\s+'
+    line: KbdInteractiveAuthentication no
   notify: ansible-securehost | restart sshd
   become: true
 
