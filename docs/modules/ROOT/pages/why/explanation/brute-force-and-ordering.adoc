@@ -1,0 +1,26 @@
+= Mitigating Brute-Force Attacks & Playbook Ordering
+:description: Why Osgiliath deploys fail2ban and SSH password lockdown on every machine immediately before opening firewall routing rules.
+:keywords: fail2ban rationale, brute force countermeasure, sshd lockdown ordering
+
+[.lead]
+This explanation details why Osgiliath deploys `fail2ban` and disables password-based SSH across every host, and why it executes between local bootstrap user creation and firewall configuration.
+
+== Attack Surface
+
+No internet-reachable or edge-bridged machine is safe from automated credential stuffing. Compromising an administrator account allows an attacker to plant backdoors across the hypervisor and guest fleet. Password authentication invites dictionary and brute-force attacks that test thousands of combinations until one succeeds.
+
+== Defense-in-Depth Countermeasure
+
+Osgiliath neutralizes this vector with two complementary layers:
+
+1. **Zero password surface in `sshd`:** `PasswordAuthentication no` and `ChallengeResponseAuthentication no` ensure `sshd` accepts only cryptographic SSH keys or FreeIPA Kerberos tickets.
+2. **Automatic IP jailing via `fail2ban`:** Repeated failed connection or authentication probes (for example five failed attempts) trigger an immediate temporary IP ban (such as a 10-minute or longer cooldown), throttling scanners at the kernel packet filter.
+
+== Why Step 1.3 Runs After `localuser` and Before `routing`
+
+In `osgiliath-provision.yml` and `osgiliath-configure.yml`, the execution sequence is deliberate:
+
+* **After `tcharl.ansible_localuser` (`1.2`):** Ensures your emergency administrator account and `~/.ssh/authorized_keys` already exist before `PasswordAuthentication` is turned off, preventing operator self-lockout.
+* **Before `tcharl.ansible_routing` (`1.4`):** Ensures `sshd` is hardened and `fail2ban` is watching `journald` *before* `firewalld` activates public zones, masquerading, or port-forwarding rules.
+
+For operational commands, see xref:how/how-to/apply-and-unban-admin.adoc[Apply Protection, Inspect Jails & Unban Workstations].

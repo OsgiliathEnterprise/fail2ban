@@ -1,0 +1,1 @@
+**Hardens `sshd` against password and challenge-response attacks and activates `fail2ban` jails (`tcharl.fail2ban`)** on `hostmachines` (`osgiliath-provision.yml`) and `all` fleet machines (`osgiliath-configure.yml`) *before* `firewalld` opens network zones — guaranteeing zero-password SSH (SSH keys or FreeIPA Kerberos only) and automatic brute-force IP banning from minute one.

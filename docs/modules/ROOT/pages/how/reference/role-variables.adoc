@@ -1,0 +1,9 @@
+= Role Variables Reference (`tcharl.fail2ban`)
+:description: Reference for tcharl.fail2ban configuration flags and upstream robertdebock.fail2ban jail variables.
+
+[.lead]
+`tcharl.fail2ban` delegates jail thresholds to `robertdebock.fail2ban` and exposes `standalone_role` when resolving role dependencies in standalone Molecule runs.
+
+// BEGIN AUTO-GENERATED: variables:tcharl.fail2ban -- do not edit between markers
+_No role-specific `defaults/main.yml` variables are declared directly in `tcharl.fail2ban` (jail tuning variables such as `fail2ban_loglevel`, `fail2ban_bantime`, `fail2ban_findtime`, and `fail2ban_maxretry` are inherited from `robertdebock.fail2ban`)._
+// END AUTO-GENERATED

@@ -1,0 +1,45 @@
+= Fail2ban SSH Shield (`tcharl.fail2ban`)
+:description: Brute-force jail protection and Kerberos-ready SSHD hardening deployed before firewall routing on every Osgiliath host.
+:keywords: fail2ban ansible role, sshd hardening, kerberos ssh, brute force mitigation, osgiliath security
+
+[.lead]
+include::partial$pitch.adoc[]
+
+== Why — Value & Lifecycle Position
+
+* **Eliminates password brute-force exposure:** Enforces `PasswordAuthentication no` and `ChallengeResponseAuthentication no` in `/etc/ssh/sshd_config` while keeping SSH public-key and FreeIPA GSSAPI/Kerberos logins seamless.
+* **Runs right after `localuser` and right before `routing`:** Provisioning creates the emergency SSH key user first (`1.2`), locks down `sshd` and activates `fail2ban` jails second (`1.3`), and only then opens external `firewalld` zones and forwarding rules (`1.4`).
+* Deep dive: xref:why/explanation/brute-force-and-ordering.adoc[Why brute-force shielding runs before the firewall].
+
+== What — Illustrated Architecture
+
+image::architecture.svg[tcharl.fail2ban SSH hardening and jail architecture]
+
+`tcharl.fail2ban` wraps `robertdebock.fail2ban` with Kerberos-aware `sshd` lockdown and restarts `sshd` atomically when configuration changes. See xref:what/explanation/jail-and-sshd-architecture.adoc[SSHD & Fail2ban Architecture].
+
+== How — Quick Usage & Runbooks
+
+[tabs]
+====
+Playbook Invocation::
++
+[source,yaml]
+----
+- name: Harden SSH and enable brute-force jails
+  hosts: hostmachines
+  roles:
+    - role: tcharl.fail2ban
+----
+
+Day-2 Jail Inspection::
++
+[source,bash]
+----
+sudo fail2ban-client status sshd
+sudo fail2ban-client set sshd unbanip <ip-address>
+----
+====
+
+* Operator runbook: xref:how/how-to/apply-and-unban-admin.adoc[Apply hardening, inspect jails, and unban IPs]
+* Variables: xref:how/reference/role-variables.adoc[Role variables reference]
+* Full index: xref:toc.adoc[Fragment Table of Contents]

@@ -1,0 +1,32 @@
+= SSHD Hardening & Fail2ban Jail Architecture
+:description: Architectural overview of how tcharl.fail2ban layers Kerberos-compatible sshd_config hardening onto robertdebock.fail2ban.
+:keywords: fail2ban architecture, robertdebock fail2ban, sshd_config kerberos
+
+[.lead]
+`tcharl.fail2ban` combines `robertdebock.fail2ban` jail management with Kerberos-ready OpenSSH daemon hardening across bare-metal hosts, Raspberry Pi edge nodes, and libvirt VMs.
+
+image::architecture.svg[SSHD and Fail2ban runtime pipeline]
+
+== Runtime Components
+
+[cols="1,2,3",options="header"]
+|===
+|Component |Location / Service |Responsibility
+
+|`robertdebock.fail2ban`
+|`fail2ban.service`
+|Installs `fail2ban`, enables the systemd unit, and configures baseline jail thresholds against `systemd-journald`.
+
+|`sshd` Hardening Tasks
+|`/etc/ssh/sshd_config`
+|Sets `ChallengeResponseAuthentication no` and `PasswordAuthentication no`, then triggers an `sshd` handler reload.
+
+|`fail2ban-client`
+|CLI socket `/var/run/fail2ban/fail2ban.sock`
+|Queries active jails and manually bans or unbans IPv4/IPv6 client addresses.
+|===
+
+== Playbook Footprint
+
+* **Phase 1 (`osgiliath-provision.yml`):** Targets `hostmachines` (`host`) right after `tcharl.ansible_localuser`.
+* **Phase 2 (`osgiliath-configure.yml`):** Targets `all` machines (hypervisor, `rpi2` bastion, `rpi3` proxy, `idm`, `master`, `node*`) right after `tcharl.ansible_hostname` and `robertdebock.fail2ban`.

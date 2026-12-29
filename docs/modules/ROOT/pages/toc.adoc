@@ -1,0 +1,18 @@
+= Table of Contents — Fail2ban SSH Shield
+:description: Complete Diataxis index for the tcharl.fail2ban Antora documentation fragment organized by Why, What, and How.
+
+[.lead]
+Browse all documentation articles for `tcharl.fail2ban` organized by intent (**Why**, **What**, **How**) and Diataxis quadrant.
+
+== Why — Value & Rationale
+
+* **Explanation:** xref:why/explanation/brute-force-and-ordering.adoc[Mitigating Brute-Force Attacks & Playbook Ordering]
+
+== What — Architecture
+
+* **Explanation:** xref:what/explanation/jail-and-sshd-architecture.adoc[SSHD Hardening & Fail2ban Jail Architecture]
+
+== How — Operations & Reference
+
+* **How-To Guide (Admin):** xref:how/how-to/apply-and-unban-admin.adoc[Apply Protection, Inspect Jails & Unban Workstations]
+* **Reference:** xref:how/reference/role-variables.adoc[Role Variables Reference]

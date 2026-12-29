@@ -1,0 +1,11 @@
+name: fail2ban
+title: Fail2ban SSH Shield
+version: ~
+nav:
+  - modules/ROOT/nav.adoc
+asciidoc:
+  attributes:
+    page-story-phase: provision
+    page-story-order: '12'
+    page-story-step: '1.3'
+    page-role-name: tcharl.fail2ban

@@ -1,0 +1,55 @@
+= Apply Protection, Inspect Jails & Unban Workstations
+:page-persona: admin
+:description: Operator runbook to apply tcharl.fail2ban hardening, inspect active sshd jails, unban legitimate workstation IPs, and verify SSH settings.
+:keywords: fail2ban unbanip, fail2ban-client status sshd, apply fail2ban ansible
+
+[.lead]
+This operator guide shows how to apply or re-apply `tcharl.fail2ban`, inspect active jails, unban an accidentally locked-out workstation IP, and verify SSH daemon settings.
+
+== Prerequisites
+
+* Key-based SSH access is configured for your bootstrap or FreeIPA administrator account.
+* Ansible vault credentials (`.vault_pass.txt`) are available in `ansible/`.
+
+== Steps
+
+=== 1. Apply or Re-Apply Protection
+
+Run the fleet configuration playbook from `ansible/`:
+
+[source,bash]
+----
+ansible-playbook -i inventories/configure-vms osgiliath-configure.yml --vault-password-file .vault_pass.txt -K
+----
+
+=== 2. Inspect Active Jails and Banned IPs
+
+On any protected machine, query the active jails and the `sshd` jail details:
+
+[source,bash]
+----
+sudo fail2ban-client status
+sudo fail2ban-client status sshd
+----
+
+=== 3. Unban a Legitimate Workstation IP
+
+If a workstation triggered a temporary ban (for example due to a misconfigured SSH agent), remove its IP from the `sshd` jail:
+
+[source,bash]
+----
+sudo fail2ban-client set sshd unbanip <ip-address>
+----
+
+== Verification
+
+Confirm the service is running and password/challenge-response logins are disabled:
+
+[source,bash]
+----
+sudo systemctl status fail2ban
+sudo grep -E '^(PasswordAuthentication|ChallengeResponseAuthentication)' /etc/ssh/sshd_config
+----
+
+* `fail2ban` reports `active (running)`.
+* `/etc/ssh/sshd_config` outputs `ChallengeResponseAuthentication no` and `PasswordAuthentication no`.
