@@ -1,9 +1,15 @@
-.idea
+.idea/*
+!.idea/.gitignore
+!.idea/misc.xml
+!.idea/modules.xml
+!.idea/*.iml
+!.idea/pyProjectModel.xml
+!.idea/vcs.xml
 **/*__pychache__*
 .cache
 build
 .poetry
 .tox
 dist
-dist
 .ansible
+.venv
